@@ -374,8 +374,9 @@ func (o ObjectValue) String() string {
 	}
 
 	// We want the output to be consistent, so we sort the output by key
-	keys := make([]string, 0, len(o.Attributes()))
-	for k := range o.Attributes() {
+	// Read the internal map directly, since Attributes() returns a copy.
+	keys := make([]string, 0, len(o.attributes))
+	for k := range o.attributes {
 		keys = append(keys, k)
 	}
 	sort.Strings(keys)
@@ -388,7 +389,7 @@ func (o ObjectValue) String() string {
 			res.WriteString(",")
 		}
 		//nolint:staticcheck
-		res.WriteString(fmt.Sprintf(`"%s":%s`, k, o.Attributes()[k].String()))
+		res.WriteString(fmt.Sprintf(`"%s":%s`, k, o.attributes[k].String()))
 	}
 	res.WriteString("}")
 

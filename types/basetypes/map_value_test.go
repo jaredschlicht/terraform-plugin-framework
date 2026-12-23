@@ -5,6 +5,7 @@ package basetypes
 
 import (
 	"context"
+	"strconv"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -14,6 +15,22 @@ import (
 	"github.com/hashicorp/terraform-plugin-framework/diag"
 	"github.com/hashicorp/terraform-plugin-framework/path"
 )
+
+func BenchmarkMapValueString1000(b *testing.B) {
+	elements := make(map[string]attr.Value, 1000)
+
+	for i := range 1000 {
+		elements["testkey"+strconv.Itoa(i)] = NewBoolNull()
+	}
+
+	value := NewMapValueMust(BoolType{}, elements)
+
+	b.ReportAllocs()
+
+	for b.Loop() {
+		_ = value.String()
+	}
+}
 
 func TestNewMapValue(t *testing.T) {
 	t.Parallel()

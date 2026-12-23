@@ -45,6 +45,25 @@ func benchmarkObjectValueToTerraformValue(b *testing.B, attributes int) {
 	}
 }
 
+func BenchmarkObjectValueString1000(b *testing.B) {
+	attributeTypes := make(map[string]attr.Type, 1000)
+	attributeValues := make(map[string]attr.Value, 1000)
+
+	for i := range 1000 {
+		attributeName := "testattr" + strconv.Itoa(i)
+		attributeTypes[attributeName] = BoolType{}
+		attributeValues[attributeName] = NewBoolNull()
+	}
+
+	value := NewObjectValueMust(attributeTypes, attributeValues)
+
+	b.ReportAllocs()
+
+	for b.Loop() {
+		_ = value.String()
+	}
+}
+
 func TestNewObjectValue(t *testing.T) {
 	t.Parallel()
 
